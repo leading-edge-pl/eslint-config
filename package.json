@@ -2,7 +2,7 @@
   "name": "@leading-edge/eslint-config",
   "description": "Shared ESLint flat config used by Leading Edge in client projects",
   "license": "MIT",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "author": "Leading Edge",
   "keywords": [
     "eslint",
