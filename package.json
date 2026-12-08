@@ -54,10 +54,10 @@
     "prepare": "husky"
   },
   "peerDependencies": {
-    "@eslint/js": ">=10 <11",
     "@eslint-react/eslint-plugin": ">=5.18",
-    "@vitest/eslint-plugin": ">=1",
+    "@eslint/js": ">=10 <11",
     "@next/eslint-plugin-next": ">=15",
+    "@vitest/eslint-plugin": ">=1",
     "eslint": ">=10 <11",
     "eslint-import-resolver-typescript": ">=4",
     "eslint-plugin-import-x": ">=4.17",
