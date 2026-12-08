@@ -1,0 +1,78 @@
+name: publish
+
+on:
+  # Release flow: `npm version <patch|minor|major>` and `git push --follow-tags`.
+  push:
+    tags:
+      - 'v*.*.*'
+  # Manual re-run, allowed only from a release tag (checked below).
+  workflow_dispatch:
+
+permissions: {}
+
+# Two runs for the same tag would race to publish the same version.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # checkout
+      contents: read
+      # npm trusted publishing (OIDC) and provenance: no npm token is stored in the repository
+      id-token: write
+    steps:
+      # Fails loudly instead of a silent "skipped" when dispatched from a branch.
+      - name: Require a release tag
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          echo "::error::The package is published only from a release tag (vX.Y.Z), got ${REF}. Re-run with 'Use workflow from' set to the tag."
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Node from package.json `volta`. npm is the one bundled with that Node (not `volta.npm`):
+      # trusted publishing needs npm >= 11.5.1.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: 'package.json'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Check that the tag matches package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          if [ "${TAG}" != "${VERSION}" ]; then
+            echo "::error::Tag ${TAG} does not match the package.json version ${VERSION}."
+            exit 1
+          fi
+
+      # Re-running the workflow, or tagging a version that was published by hand, must not fail.
+      - name: Skip a version that is already on npm
+        id: npm
+        run: |
+          SPEC="$(node -p "const p = require('./package.json'); p.name + '@' + p.version")"
+          if npm view "${SPEC}" version > /dev/null 2>&1; then
+            echo "::notice::${SPEC} is already on npm, nothing to publish."
+            echo "published=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      # `prepare` (husky) only installs git hooks for contributors. Without it in the published
+      # package.json, npm 12 shows no "install scripts not covered by allowScripts" warning to users.
+      - name: Drop the prepare script from the published package
+        if: steps.npm.outputs.published != 'true'
+        run: npm pkg delete scripts.prepare
+
+      # No `npm ci`: the package has no build step, the tarball is the committed entry files,
+      # `configs/` and `rules/`. --ignore-scripts keeps any lifecycle script away from the OIDC token.
+      - name: Publish package
+        if: steps.npm.outputs.published != 'true'
+        run: npm publish --access public --ignore-scripts

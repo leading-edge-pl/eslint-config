@@ -1,0 +1,53 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '02:00'
+    open-pull-requests-limit: 35
+    cooldown:
+      default-days: 7
+    assignees:
+      - 'kamill-wierzbickii'
+    labels:
+      - 'dependencies'
+    groups:
+      eslint-core:
+        patterns:
+          - 'eslint'
+          - 'eslint/*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      eslint-plugins:
+        patterns:
+          - 'eslint-*'
+          - '*-eslint*'
+          - '*/eslint*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      tooling:
+        patterns:
+          - '@commitlint/*'
+          - 'husky'
+          - 'prettier'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '02:00'
+    open-pull-requests-limit: 35
+    cooldown:
+      default-days: 7
+    assignees:
+      - 'kamill-wierzbickii'
+    labels:
+      - 'github_actions'

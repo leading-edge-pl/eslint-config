@@ -1,0 +1,55 @@
+name: pull-request
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Runs for every PR, forks and Dependabot included. The repo has no lint/test/build scripts,
+# so the checks are: every exported config still loads, and the files are formatted.
+jobs:
+  checks:
+    if: github.event.pull_request.draft != true
+    name: Load-configs-and-format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # checkout
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: 'package.json'
+          cache: 'npm'
+
+      # --ignore-scripts: the only lifecycle script is `prepare` (husky), useless in CI,
+      # and dependency install scripts are not needed to load the config.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Imports every entry point and so every plugin: a broken or incompatible dependency fails here.
+      - name: Load configs
+        run: |
+          node --input-type=module -e "
+            for (const entry of ['./index.mjs', './react.mjs', './next.mjs']) {
+              const m = await import(entry);
+              for (const [name, config] of Object.entries(m)) {
+                if (!Array.isArray(config) || config.length === 0) throw new Error(name + ' is not a flat config array');
+                console.log(entry + ' ' + name + ': ' + config.length + ' entries');
+              }
+            }
+          "
+
+      - name: Check formatting
+        # Run even when loading failed, so a PR gets both reports at once.
+        if: '!cancelled()'
+        run: npx --no-install prettier --check .

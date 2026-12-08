@@ -1,0 +1,35 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+coverage
+*.local
+build
+build-dev
+tsconfig.build.tsbuildinfo
+tsconfig.tsbuildinfo
+.cache
+
+# Editor directories and files
+!.vscode/extensions.json
+.vscode/bookmarks.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Additional
+locales.csv
+notes.md
+local-development-cert

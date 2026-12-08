@@ -1,0 +1,105 @@
+{
+  "name": "@leading-edge/eslint-config",
+  "description": "Shared ESLint flat config used by Leading Edge in client projects",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "version": "2.2.0",
+  "author": "Leading Edge",
+  "keywords": [
+    "eslint",
+    "eslintconfig",
+    "eslint-config",
+    "flat-config",
+    "typescript",
+    "react",
+    "nextjs",
+    "vitest",
+    "playwright"
+  ],
+  "homepage": "https://github.com/leading-edge-pl/eslint-config#readme",
+  "bugs": {
+    "url": "https://github.com/leading-edge-pl/eslint-config/issues"
+  },
+  "main": "index.mjs",
+  "type": "module",
+  "files": [
+    "index.mjs",
+    "react.mjs",
+    "next.mjs",
+    "configs/",
+    "rules/"
+  ],
+  "exports": {
+    ".": "./index.mjs",
+    "./react": "./react.mjs",
+    "./next": "./next.mjs",
+    "./configs/*": "./configs/*",
+    "./rules/*": "./rules/*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leading-edge-pl/eslint-config"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "volta": {
+    "node": "24.23.0",
+    "npm": "12.2.3"
+  },
+  "scripts": {
+    "prepare": "husky"
+  },
+  "peerDependencies": {
+    "@eslint/js": ">=10 <11",
+    "@eslint-react/eslint-plugin": ">=5.18",
+    "@vitest/eslint-plugin": ">=1",
+    "@next/eslint-plugin-next": ">=15",
+    "eslint": ">=10 <11",
+    "eslint-import-resolver-typescript": ">=4",
+    "eslint-plugin-import-x": ">=4.17",
+    "eslint-plugin-jest-dom": ">=5",
+    "eslint-plugin-jsx-a11y-x": ">=0.2",
+    "eslint-plugin-playwright": ">=2.11",
+    "eslint-plugin-react-hooks": ">=7",
+    "eslint-plugin-sonarjs": ">=3",
+    "eslint-plugin-testing-library": ">=7",
+    "typescript": ">=6.0.3 <6.1",
+    "typescript-eslint": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "@eslint-react/eslint-plugin": {
+      "optional": true
+    },
+    "@next/eslint-plugin-next": {
+      "optional": true
+    },
+    "eslint-plugin-jest-dom": {
+      "optional": true
+    },
+    "eslint-plugin-jsx-a11y-x": {
+      "optional": true
+    },
+    "eslint-plugin-react-hooks": {
+      "optional": true
+    },
+    "eslint-plugin-testing-library": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint-react/eslint-plugin": "5.23.3",
+    "@next/eslint-plugin-next": "16.3.8",
+    "eslint-plugin-jest-dom": "5.10.1",
+    "eslint-plugin-jsx-a11y-x": "0.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-testing-library": "7.16.2",
+    "husky": "9.1.7",
+    "prettier": "3.10.2"
+  }
+}
